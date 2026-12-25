@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-25 — 管理密钥重置
+
+- 忘记管理密钥，重置 Cloudflare Worker（api.aiduty.asia / analytics）KV `token_hash` 为新密钥的 `sha256(salt + 新密钥)`。
+- 同步更新页面 `AUTH.hash` 离线回退哈希（`ef9b87835c133308855277a7.html`）。
+
 ## 2026-12-25 — 相对路径化，子路径 / 自定义域均可运行
 
 - `ef9b87835c133308855277a7.html`：manifest / 图标 / service worker 注册从根绝对路径（`/manifest.json`、`/icons/...`、`/sw.js`）改为相对路径，页面在 `/ops-9f4k2z/` 子路径下也能加载 PWA 资源。

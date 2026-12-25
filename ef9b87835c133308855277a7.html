@@ -775,7 +775,7 @@
         // ---- 安全校验：只存盐值+SHA-256哈希，源码中不含明文密码 ----
         const AUTH = {
             salt: '8aafbbc589ebdd66',
-            hash: '7a9b08bd2c0169db504209b97a2f8687671db17ede47e893abfd483ff2f1cbe2', // sha256(salt + 密码)
+            hash: '611c623ec5f136bb1fbc780488f9a396b66d1f02c3b2b1e3bf3ab70202dd5854', // sha256(salt + 密码)
             maxFails: 5,                    // 连续错误 5 次后锁定
             sessionMs: 20 * 60 * 1000       // 20 分钟无操作自动登出
         };
