@@ -1,7 +1,7 @@
 // 小秘后台 PWA Service Worker
 // 控制台单页结构简单，缓存主页与 manifest，离线可重开
 
-const CACHE_VERSION = 'admin-v2';
+const CACHE_VERSION = 'admin-v3';
 const CORE_ASSETS = [
   './ef9b87835c133308855277a7.html',
   './manifest.json',
