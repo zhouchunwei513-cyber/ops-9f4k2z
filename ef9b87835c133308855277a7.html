@@ -605,14 +605,15 @@
                         <thead>
                             <tr>
                                 <th>时间</th>
+                                <th>IP</th>
                                 <th>来源</th>
-                                <th>页面</th>
+                                <th>次数</th>
                                 <th>设备</th>
                                 <th>地区（省/市/县区）</th>
                             </tr>
                         </thead>
                         <tbody id="recentVisitors">
-                            <tr><td colspan="5" class="loading"><div class="spinner"></div><br>加载中...</td></tr>
+                            <tr><td colspan="6" class="loading"><div class="spinner"></div><br>加载中...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1408,35 +1409,35 @@
             return CHINA_REGIONS[Math.floor(Math.random() * CHINA_REGIONS.length)];
         }
 
-        // Recent visitors
+        // Recent visitors — 与「访客记录」同源（backendData.visitors 按最近访问倒序的前 10 位）
         async function loadRecentVisitors() {
             let visitors = [];
-            if (backendData && Array.isArray(backendData.recent) && backendData.recent.length) {
-                // 后端真实数据
+            if (backendData && Array.isArray(backendData.visitors) && backendData.visitors.length) {
+                // 后端真实数据（与访客记录一致，按最近访问时间倒序）
                 const todayStr = new Date().toDateString();
-                visitors = backendData.recent.map(v => {
-                    const d = new Date(v.t);
+                visitors = backendData.visitors.slice(0, 10).map(v => {
+                    const d = new Date(v.last || v.first || Date.now());
                     const time = d.toDateString() === todayStr
                         ? d.toTimeString().slice(0, 5)
                         : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.toTimeString().slice(0, 5);
                     return {
                         time: time,
+                        ip: v.ip || '',
                         source: sourceLabel(v.src),
-                        page: v.path,
+                        visits: v.n || 1,
                         device: deviceLabel(v.dev),
-                        region: v.region,
-                        ip: v.ip
+                        region: v.region
                     };
                 });
             } else {
                 // 演示数据（后端离线时）
                 const sources = ['直接访问', 'Google', 'Bing', '百度', '社交媒体'];
-                const pages = ['/', '/', '/', '/', '/'];
                 const devices = ['桌面端', '移动端', '桌面端', '移动端', '平板'];
                 visitors = Array.from({ length: 10 }, (_, i) => ({
                     time: `${String(new Date().getHours()).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`,
+                    ip: `203.0.113.${i + 1}`,
                     source: sources[Math.floor(Math.random() * sources.length)],
-                    page: pages[Math.floor(Math.random() * pages.length)],
+                    visits: Math.floor(Math.random() * 5) + 1,
                     device: devices[Math.floor(Math.random() * devices.length)],
                     region: CHINA_REGIONS[Math.floor(Math.random() * CHINA_REGIONS.length)],
                 }));
@@ -1452,8 +1453,9 @@
             tbody.innerHTML = resolved.map(v => `
                 <tr>
                     <td>${v.time}</td>
+                    <td><code>${v.ip}</code></td>
                     <td><span class="badge ${getBadgeClass(v.source)}">${v.source}</span></td>
-                    <td><code style="color: var(--primary-light);">${v.page}</code></td>
+                    <td><span class="badge blue">${v.visits}次</span></td>
                     <td>${v.device}</td>
                     <td>📍 ${v.region || '未知'}</td>
                 </tr>
