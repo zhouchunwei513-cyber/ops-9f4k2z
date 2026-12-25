@@ -14,6 +14,8 @@
 
 - 另：`ef9b87835c133308855277a7.html` 数据概览「最近访客」改为与「访客记录」同源（`backendData.visitors`，按 IP 聚合、按最近访问倒序取前 10），列改为 时间/IP/来源/次数/设备/地区；此前取 `recent` 逐条访问事件会导致同一 IP 多行、与访客记录不一致。
 
+- `sw.js` 改页面导航为 network-first（仍保留离线缓存回退），版本 admin-v2 → admin-v4；时间列统一用 `toLocaleString('zh-CN')`。
+
 ## 2026-12-25 — 相对路径化，子路径 / 自定义域均可运行
 
 - `ef9b87835c133308855277a7.html`：manifest / 图标 / service worker 注册从根绝对路径（`/manifest.json`、`/icons/...`、`/sw.js`）改为相对路径，页面在 `/ops-9f4k2z/` 子路径下也能加载 PWA 资源。

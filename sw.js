@@ -1,7 +1,7 @@
 // 小秘后台 PWA Service Worker
 // 控制台单页结构简单，缓存主页与 manifest，离线可重开
 
-const CACHE_VERSION = 'admin-v3';
+const CACHE_VERSION = 'admin-v4';
 const CORE_ASSETS = [
   './ef9b87835c133308855277a7.html',
   './manifest.json',
@@ -41,14 +41,19 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
+      const net = fetch(req).then((res) => {
         if (res && res.ok) {
           const clone = res.clone();
           caches.open(CACHE_VERSION).then((c) => c.put(req, clone));
         }
         return res;
-      }).catch(() => caches.match('./ef9b87835c133308855277a7.html'));
+      });
+      const fallback = () => caches.match('./ef9b87835c133308855277a7.html');
+      // 页面导航走 network-first：先取最新 HTML，离线/失败再回退缓存（否则 cache-first 会让旧页面永远不更新）
+      const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') !== -1;
+      if (isDoc) return net.catch(() => cached || fallback());
+      if (cached) return cached;
+      return net.catch(fallback);
     })
   );
 });

@@ -1414,12 +1414,8 @@
             let visitors = [];
             if (backendData && Array.isArray(backendData.visitors) && backendData.visitors.length) {
                 // 后端真实数据（与访客记录一致，按最近访问时间倒序）
-                const todayStr = new Date().toDateString();
                 visitors = backendData.visitors.slice(0, 10).map(v => {
-                    const d = new Date(v.last || v.first || Date.now());
-                    const time = d.toDateString() === todayStr
-                        ? d.toTimeString().slice(0, 5)
-                        : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.toTimeString().slice(0, 5);
+                    const time = new Date(v.last || v.first || Date.now()).toLocaleString('zh-CN');
                     return {
                         time: time,
                         ip: v.ip || '',
