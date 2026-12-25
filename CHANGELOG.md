@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-25 — 修复访问统计不上报（CORS 预检缺 Allow-Credentials）
+
+- 根因：`script.js` 用 `navigator.sendBeacon(url, Blob(application/json))` 上报，Chromium 对 beacon 按 `credentials: include` 发请求 → 触发 CORS 预检，而 Cloudflare Worker `analytics` 的 `corsHeaders()` 没回 `Access-Control-Allow-Credentials: true` → 预检被浏览器拦下，POST 根本发不出去（12-21 之后全部访问无记录；手机 Safari 不受影响所以此前还有数据）。
+- 修：Worker `analytics`（api.aiduty.asia）`corsHeaders()` 加 `Access-Control-Allow-Credentials: true`（已部署，绑定 KV/TOKEN_HASH、compatibility_date 2026-08-20 保持不变）。
+- 验证：预检响应含 `access-control-allow-credentials: true`；单位机 Edge 打开 https://xn--yet060e.com/ 后 KV `d:2026-12-25` 1→2、`recent` 新增 19:10 桌面端记录。
+- 另：页面 `AUTH.hash` 离线回退哈希改回与 KV `token_hash` 一致（8b8c82d9…，用户已把密码改回原来的）。
+
 ## 2026-12-25 — 管理密钥重置
 
 - 忘记管理密钥，重置 Cloudflare Worker（api.aiduty.asia / analytics）KV `token_hash` 为新密钥的 `sha256(salt + 新密钥)`。
