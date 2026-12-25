@@ -1,12 +1,12 @@
 // 小秘后台 PWA Service Worker
 // 控制台单页结构简单，缓存主页与 manifest，离线可重开
 
-const CACHE_VERSION = 'admin-v1';
+const CACHE_VERSION = 'admin-v2';
 const CORE_ASSETS = [
-  '/ef9b87835c133308855277a7.html',
-  '/manifest.json',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  './ef9b87835c133308855277a7.html',
+  './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_VERSION).then((c) => c.put(req, clone));
         }
         return res;
-      }).catch(() => caches.match('/ef9b87835c133308855277a7.html'));
+      }).catch(() => caches.match('./ef9b87835c133308855277a7.html'));
     })
   );
 });
